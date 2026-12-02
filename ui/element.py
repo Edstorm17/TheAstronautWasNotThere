@@ -38,6 +38,19 @@ class CodeWindow(ElementWrapper):
         self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((0, 20), (self.width, self.height + 100*self.line_n)), manager=manager.manager)
         self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager, container=self.container, click_func=None)
         self.moving : bool = False
+        from ui.gui import GameGUIManager
+        self.text_box_2 = pygame_gui.elements.UITextBox(
+            html_text="",
+            relative_rect=pygame.Rect((0, 25), (30, (24 * (self.line_n + 1)))),
+            manager=manager.manager,
+            container=self.container)
+
+        self.text_box = pygame_gui.elements.UITextBox(
+            html_text="",
+            relative_rect=pygame.Rect((30, 25), (300, (360 + 24 * (self.line_n+1)))),
+            manager=manager.manager,
+            container=self.container,
+        )
 
         super().__init__(self.container ,{
             pygame.MOUSEBUTTONDOWN: self.on_click,
@@ -125,12 +138,18 @@ class CodeWindow(ElementWrapper):
             # la clé enter est pris en compte pour faire une nouvelle ligne
             elif event.key == 13:
                 self.line_n += 1
-                if self.pos[self.line_n-1] < 0:
-                    self.length[self.line_n] = 0
+                if self.line_n in self.text:
+                    self.pos[self.line_n] = self.length[self.line_n]
+                    self.text[self.line_n] = self.text[self.line_n] + self.text[self.line_n-1][self.pos[self.line_n-1]::1]
+                    self.text[self.line_n-1] = self.text[self.line_n-1][0:self.pos[self.line_n-1]:]
+                    self.length[self.line_n] = len(self.text[self.line_n])
                 else:
-                    self.length[self.line_n] = len(self.text[self.line_n-1])
-                self.text[self.line_n] = ""
-                self.pos[self.line_n] = 0
+                    self.text[self.line_n] = self.text[self.line_n - 1][self.pos[self.line_n - 1]::1]
+                    self.text[self.line_n - 1] = self.text[self.line_n - 1][0:self.pos[self.line_n - 1]:]
+                    self.length[self.line_n] = len(self.text[self.line_n])
+                    self.pos[self.line_n] = 0
+
+
             else:
                 if event.key in [pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN]:
                     match event.key:
@@ -186,8 +205,8 @@ def draw_text():
     - colorie les fonctions
     - colorie les noms de fonctions
     """
-    global timer
     from ui.gui import GameGUIManager
+    global timer
     max = 0
     for i in range(len(focused.length)):
         if focused.length[max] < focused.length[i]:
@@ -196,8 +215,8 @@ def draw_text():
         t = focused.text.copy()
         t[focused.line_n] = t[focused.line_n][0:focused.pos[focused.line_n]:] +"|" +t[focused.line_n][focused.pos[focused.line_n]::]
         p : str = ""
+        l = 0
         for i in range(focused.line_n+1):
-            print(i)
             p += t[i] + "\n"
 
         col = Colors().fetch()
@@ -212,20 +231,15 @@ def draw_text():
         p = p.replace("\n", "<br>")
 
         t = ""
-        for i in range(len(focused.length)+1):
+        for i in range(len(focused.length)):
             t += f"{i}.<br>"
-        text_box_2 = pygame_gui.elements.UITextBox(
-            html_text=t,
-            relative_rect=pygame.Rect((0, 25), (300, (24 * (len(focused.length)+1)))),
-            manager=focused.manager.manager,
-            container=focused.container)
 
-        text_box = pygame_gui.elements.UITextBox(
-            html_text= p,
-            relative_rect= pygame.Rect((30, 25), ((300+focused.length[max]*4), (360 + 24*focused.line_n))),
-            manager= focused.manager.manager,
-            container= focused.container,
-            )
+        focused.text_box.set_dimensions(((300 + focused.length[max] * 4), (360 + 25 * focused.line_n)))
+        focused.text_box.set_text(p)
+
+
+        focused.text_box_2.set_dimensions((300,25+25*(focused.line_n+1)))
+        focused.text_box_2.set_text(t)
 
 
 
