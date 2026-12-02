@@ -1,11 +1,9 @@
-from functools import partial
 from pydoc import html
 from typing import Callable
 from pygame.event import Event
 import pygame
 import pygame_gui
 import re
-import logging
 import renderer
 from core import code_processor
 from core.math_utils import Vec2
@@ -16,12 +14,8 @@ lines = [""]
 box_x = 50
 box_y = 50
 timer = 0
-
 line_height = 85
 windows = []
-
-
-
 
 class ElementWrapper:
     def __init__(self, element_internal, event_funcs: dict[int, Callable[[Event], bool]], manager):
@@ -33,12 +27,12 @@ class ElementWrapper:
 class CodeWindow(ElementWrapper):
     """This code makes codes windows to allow player to code in game. This class work with a Manager set by the ElementWrapper"""
     def __init__(self, manager):
-        self.length : dict= {"0":0, }
+        self.length : dict[int, int] = {0:0, }
         self.space : int = 0
         self.width : int= 170
         self.height : int = 70
-        self.text : str = ""
-        self.pos : int = 0
+        self.text : dict[int, str] = {0: ""}
+        self.pos : dict[int, int] = {0:0}
         self.focused : bool = False
         self.line_n : int = 0
         self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((0, 20), (self.width, self.height + 100*self.line_n)), manager=manager.manager)
@@ -59,8 +53,12 @@ class CodeWindow(ElementWrapper):
 
     def test(self, e) -> bool:
 
-        text = getattr(self, "text", None)
-        source = text.replace("\\n", "\n")
+        text:dict[int,str] = getattr(self, "text", None)
+        tex:str = ""
+        for i in range(len(text)):
+            tex += text[i] + "\n"
+
+        source = tex.replace("\\n", "\n")
 
         processor = code_processor.new_processor()
         ls = source.splitlines()
@@ -110,52 +108,74 @@ class CodeWindow(ElementWrapper):
         global focused
         if focused == self:
             if event.key == pygame.K_BACKSPACE:
-                if self.text[self.pos-2:self.pos] == "\n":
-                    self.text = self.text[0:self.pos-1:1] + self.text[self.pos:0:1]
+                if self.text[self.line_n][self.pos[self.line_n]-2:self.pos[self.line_n]] == "":
+                    self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]-1:1] + self.text[self.line_n][self.pos[self.line_n]:0:1]
                     if self.line_n > 0:
                         self.line_n -= 1
-                    self.pos -= 1
+                        self.pos[self.line_n] -= 1
                 else:
-                    self.text = self.text[0:self.pos-1:1] + self.text[self.pos-1:0:1]
-                    if self.length[f"{self.line_n}"] > 0:
-                        self.length[f"{self.line_n}"] -= 4
+                    self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]-1:1] + self.text[self.line_n][self.pos[self.line_n]-1:0:1]
+                    if self.length[self.line_n] > 0:
+                        self.length[self.line_n] -= 1
                     else:
                         if self.line_n > 0:
                             self.line_n -= 1
-                    self.pos -=1
+                    self.pos[self.line_n] -=1
 
 
             # la clé enter est pris en compte pour faire une nouvelle ligne
             elif event.key == 13:
-                if self.pos == -1:
-                    self.text += "\n"
-                    self.line_n += 1
-                    self.length[f"{self.line_n}"] = 0
+                self.line_n += 1
+                if self.pos[self.line_n-1] < 0:
+                    self.length[self.line_n] = 0
                 else:
-                    self.text = self.text[0:self.pos:1] + "\n" + self.text[self.pos:0:1]
-                    self.line_n += 1
-                    self.length[f"{self.line_n}"] = len(self.text[self.pos:0:])
+                    self.length[self.line_n] = len(self.text[self.line_n-1])
+                self.text[self.line_n] = ""
+                self.pos[self.line_n] = 0
             else:
                 if event.key in [pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN]:
                     match event.key:
                         case pygame.K_LEFT:
-                            self.pos -= 1
+                            if self.pos[self.line_n] > 0:
+                                self.pos[self.line_n] -= 1
+                        case pygame.K_RIGHT:
+                            if self.length[self.line_n] > self.pos[self.line_n]:
+                                self.pos[self.line_n] += 1
+                        case pygame.K_DOWN:
+                            self.line_n += 1
+                            if self.line_n not in self.length:
+                                self.length[self.line_n] = 0
+                            if self.line_n in self.text :
+                                if len(self.text[self.line_n]) > self.pos[self.line_n-1]:
+                                    self.pos[self.line_n] = len(self.text[self.line_n])
+                            else:
+                                self.pos[self.line_n] = 0
+                                self.text[self.line_n] = ""
+                        case pygame.K_UP:
+                            if self.line_n > 0:
+                                self.line_n -= 1
+                                if len(self.text[self.line_n]) > self.pos[self.line_n+1]:
+                                    self.pos[self.line_n] = len(self.text[self.line_n])
+
 
 
 
 
                     pass
                 else:
-                    self.text = self.text[0:self.pos:] + event.unicode + self.text[self.pos:0:]
-                    self.pos += 1
-                    self.length[f"{self.line_n}"] += 4
+                    if self.text[self.line_n] != "":
+                        self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]:] + event.unicode + self.text[self.line_n][self.pos[self.line_n]:0:]
+                    else:
+                        self.text[self.line_n] += event.unicode
+                    self.pos[self.line_n] += 1
+                    self.length[self.line_n] += 1
                     #print(focused.text)
 
             max = 0
-            for i in range(len(focused.length)):
-                if focused.length[f"{max}"] < focused.length[f"{i}"]:
+            for i in range(len(self.length)):
+                if self.length[max] < self.length[i]:
                     max = i
-            focused.container.set_dimensions((focused.width + focused.length[f"{max}"] ,focused.height + 24 * focused.line_n),clamp_to_container=True)
+            self.container.set_dimensions((self.width + self.length[max]*4 ,self.height + 24 * self.line_n),clamp_to_container=True)
             draw_text()
             return True
 
@@ -171,10 +191,15 @@ def draw_text():
     from ui.gui import GameGUIManager
     max = 0
     for i in range(len(focused.length)):
-        if focused.length[f"{max}"] < focused.length[f"{i}"]:
+        if focused.length[max] < focused.length[i]:
             max = i
     if focused is not None and isinstance(focused.manager, GameGUIManager):
-        p = html.escape(focused.text)
+        t = focused.text.copy()
+        t[focused.line_n] = t[focused.line_n][0:focused.pos[focused.line_n]:] +"|" +t[focused.line_n][focused.pos[focused.line_n]::]
+        p : str = ""
+        for i in range(focused.line_n+1):
+            print(i)
+            p += t[i] + "\n"
 
         col = Colors().fetch()
         for mot in col.keys():
@@ -186,10 +211,7 @@ def draw_text():
 
 
         p = p.replace("\n", "<br>")
-        if focused.pos == -1:
-            p += "<-"
-        else:
-            p = p[0:focused.pos:1] + "<-" + p[focused.pos+1::1]
+
         t = ""
         for i in range(len(focused.length)+1):
             t += f"{i}.<br>"
@@ -201,7 +223,7 @@ def draw_text():
 
         text_box = pygame_gui.elements.UITextBox(
             html_text= p,
-            relative_rect= pygame.Rect((30, 25), ((300+focused.length[f"{max}"]), (360 + 24*focused.line_n))),
+            relative_rect= pygame.Rect((30, 25), ((300+focused.length[max]*4), (360 + 24*focused.line_n))),
             manager= focused.manager.manager,
             container= focused.container,
             )
