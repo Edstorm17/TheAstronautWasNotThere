@@ -108,13 +108,12 @@ class CodeWindow(ElementWrapper):
         global focused
         if focused == self:
             if event.key == pygame.K_BACKSPACE:
-                if self.text[self.line_n][self.pos[self.line_n]-2:self.pos[self.line_n]] == "":
-                    self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]-1:1] + self.text[self.line_n][self.pos[self.line_n]:0:1]
+                if self.text[self.line_n] == "":
                     if self.line_n > 0:
                         self.line_n -= 1
-                        self.pos[self.line_n] -= 1
+
                 else:
-                    self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]-1:1] + self.text[self.line_n][self.pos[self.line_n]-1:0:1]
+                    self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]-1:1] + self.text[self.line_n][self.pos[self.line_n]::1]
                     if self.length[self.line_n] > 0:
                         self.length[self.line_n] -= 1
                     else:
@@ -164,7 +163,7 @@ class CodeWindow(ElementWrapper):
                     pass
                 else:
                     if self.text[self.line_n] != "":
-                        self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]:] + event.unicode + self.text[self.line_n][self.pos[self.line_n]:0:]
+                        self.text[self.line_n] = self.text[self.line_n][0:self.pos[self.line_n]:] + event.unicode + self.text[self.line_n][self.pos[self.line_n]::]
                     else:
                         self.text[self.line_n] += event.unicode
                     self.pos[self.line_n] += 1
