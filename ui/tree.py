@@ -22,11 +22,13 @@ class TreeWindow(ElementWrapper):
     def on_upgrade(self, event):
         upg_id = event.ui_element.object_ids[-1]
         price = get_price(upg_id)
+
         if items.items[price[1]].get_amount() < price[0]:
             return True
 
         items.items[price[1]].add(-price[0])
         config.upgrade_level[upg_id] = config.upgrade_level.get(upg_id, 0) + 1
+        event.ui_element.set_text(event.ui_element.text.split(": ")[0] + f": {' '.join([str(v) for v in get_price('#yield_upgd')])}")
         return True
 
     def on_click(self, event):
@@ -42,4 +44,4 @@ class TreeWindow(ElementWrapper):
         return True
 
 def get_price(upgrade: str):
-    return config.upgrade_prices[upgrade][0]*2^config.upgrade_level.get(upgrade, 0), config.upgrade_prices[upgrade][1]
+    return config.upgrade_prices[upgrade][0]*2**config.upgrade_level.get(upgrade, 0), config.upgrade_prices[upgrade][1]
