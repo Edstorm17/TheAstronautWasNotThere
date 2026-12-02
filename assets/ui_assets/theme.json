@@ -23,5 +23,19 @@
         "path": "assets/ui_assets/add_hovered.png"
       }
     }
-  }
+  },
+  "#button_text": {
+        "colours": {
+            "dark_bg": "#00000000",
+            "normal_border": "#00000000",
+            "disabled_dark_bg": "#00000000",
+            "disabled_border": "#00000000",
+            "disabled_text": "#ffffff"
+        },
+        "misc": {
+            "border_width": "0",
+            "shadow_width": "0",
+            "padding": "0,12"
+        }
+    }
 }

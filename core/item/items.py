@@ -20,6 +20,9 @@ class Item:
     def increment(self):
         self.amount += 1
 
+    def add(self, amount):
+        self.amount += amount
+
 def get_for_render(items) -> list:
     return list(items.values())
 
