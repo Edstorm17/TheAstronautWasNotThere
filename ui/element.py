@@ -7,6 +7,8 @@ import re
 import renderer
 from core import code_processor
 from core.math_utils import Vec2
+from entity import entities
+
 focused : classmethod[CodeWindow]= None
 from ui.colors import Colors
 text = ""
@@ -36,7 +38,7 @@ class CodeWindow(ElementWrapper):
         self.focused : bool = False
         self.line_n : int = 0
         self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((0, 20), (self.width, self.height + 100*self.line_n)), manager=manager.manager)
-        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager, container=self.container, click_func=None)
+        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager, container=self.container, click_func=self.test)
         self.moving : bool = False
         from ui.gui import GameGUIManager
         self.text_box_2 = pygame_gui.elements.UITextBox(
@@ -66,7 +68,7 @@ class CodeWindow(ElementWrapper):
 
     def test(self, e) -> bool:
 
-        text:dict[int,str] = getattr(self, "text", None)
+        text = getattr(self, "text", None)
         tex:str = ""
         for i in range(len(text)):
             tex += text[i] + "\n"
