@@ -7,6 +7,8 @@ import re
 import renderer
 from core import code_processor
 from core.math_utils import Vec2
+from entity import entities
+
 focused : classmethod[CodeWindow]= None
 from ui.colors import Colors
 text = ""
@@ -35,10 +37,22 @@ class CodeWindow(ElementWrapper):
         self.pos : dict[int, int] = {0:0}
         self.focused : bool = False
         self.line_n : int = 0
-        self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((300, 100), (self.width, self.height + 100*self.line_n)), manager=manager.manager)
-        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager, container=self.container)
+        self.l : int = 0
+        self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((300, 100), (self.width, self.height )), manager=manager.manager)
         self.moving : bool = False
+        from ui.gui import GameGUIManager
+        self.text_box_2 = pygame_gui.elements.UITextBox(
+            html_text="",
+            relative_rect=pygame.Rect((0, 25), (30, (24 * 1))),
+            manager=manager.manager,
+            container=self.container)
 
+        self.text_box = pygame_gui.elements.UITextBox(
+            html_text="",
+            relative_rect=pygame.Rect((30, 25), (300, (360 + 24 * 1))),
+            manager=manager.manager,
+            container=self.container,
+        )
         super().__init__(self.container ,{
             pygame.MOUSEBUTTONDOWN: self.on_click,
             pygame.MOUSEBUTTONUP: self.on_up,
@@ -46,14 +60,17 @@ class CodeWindow(ElementWrapper):
             pygame.MOUSEMOTION: self.on_motion
         }, manager)
         windows.append(self)
-
+        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager,container=self.container, click_func=self.test)
         Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="play", object_id="play", manager=manager, container=self.container, click_func=self.run)
         Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="scale", object_id="scale", manager=manager, container=self.container)
         manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
 
     def run(self, e) -> bool:
-        text: dict[int,str] = getattr(self, "text", None)
-        tex: str = "\n".join(text.values())
+
+        text = getattr(self, "text", None)
+        tex:str = ""
+        for i in range(len(text)):
+            tex += text[i] + "\n"
 
         source = tex.replace("\\n", "\n")
 
@@ -73,8 +90,6 @@ class CodeWindow(ElementWrapper):
 
     def on_motion(self, event) -> bool:
         if self.moving:
-            # x = self.element_internal.rect.x
-            # y = self.element_internal.rect.y
             entry = next(ele for ele in self.manager.moving_elements if ele[0] == self.element_internal)
             self.manager.moving_elements.remove(entry)
             new_pos: Vec2 = entry[1]+event.rel
@@ -127,12 +142,18 @@ class CodeWindow(ElementWrapper):
             # la clé enter est pris en compte pour faire une nouvelle ligne
             elif event.key == 13:
                 self.line_n += 1
-                if self.pos[self.line_n-1] < 0:
-                    self.length[self.line_n] = 0
+                if self.line_n in self.text:
+                    self.pos[self.line_n] = self.length[self.line_n]
+                    self.text[self.line_n] = self.text[self.line_n] + self.text[self.line_n-1][self.pos[self.line_n-1]::1]
+                    self.text[self.line_n-1] = self.text[self.line_n-1][0:self.pos[self.line_n-1]:]
+                    self.length[self.line_n] = len(self.text[self.line_n])
                 else:
-                    self.length[self.line_n] = len(self.text[self.line_n-1])
-                self.text[self.line_n] = ""
-                self.pos[self.line_n] = 0
+                    self.text[self.line_n] = self.text[self.line_n - 1][self.pos[self.line_n - 1]::1]
+                    self.text[self.line_n - 1] = self.text[self.line_n - 1][0:self.pos[self.line_n - 1]:]
+                    self.length[self.line_n] = len(self.text[self.line_n])
+                    self.pos[self.line_n] = 0
+
+
             else:
                 if event.key in [pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN]:
                     match event.key:
@@ -177,52 +198,36 @@ class CodeWindow(ElementWrapper):
 
 
 def draw_text():
-    """C'est le renderer de texte qui va ajouter le code html au texte
-    \n
-    Il handle entre autre:
-    - colorie les fonctions
-    - colorie les noms de fonctions
-    """
-    global timer
+    """"""
     from ui.gui import GameGUIManager
+    global timer
     max = 0
     for i in range(len(focused.length)):
         if focused.length[max] < focused.length[i]:
             max = i
     if focused is not None and isinstance(focused.manager, GameGUIManager):
         t = focused.text.copy()
+
         t[focused.line_n] = t[focused.line_n][0:focused.pos[focused.line_n]:] +"|" +t[focused.line_n][focused.pos[focused.line_n]::]
         p : str = ""
-        for i in range(focused.line_n+1):
-            print(i)
+        for i in range(len(focused.text)):
             p += t[i] + "\n"
-
+            if t[i] != "":
+                l = i
         col = Colors().fetch()
         for mot in col.keys():
-            # if mot != "#00FFFF":
                 for i in col[mot]:
                     p = re.sub(fr"{i}", fr'<font color="{mot}">\1</font>', p)
                 pass
-        # p = re.sub(r'(\w+)(?=\()', r'<font color="#004cff">\1</font>',p)
-
-
         p = p.replace("\n", "<br>")
-
-        t = ""
-        for i in range(len(focused.length)+1):
+        t:str = ""
+        for i in range(len(focused.length)):
             t += f"{i}.<br>"
-        text_box_2 = pygame_gui.elements.UITextBox(
-            html_text=t,
-            relative_rect=pygame.Rect((0, 25), (300, (24 * (len(focused.length)+1)))),
-            manager=focused.manager.manager,
-            container=focused.container)
-
-        text_box = pygame_gui.elements.UITextBox(
-            html_text= p,
-            relative_rect= pygame.Rect((30, 25), ((300+focused.length[max]*4), (360 + 24*focused.line_n))),
-            manager= focused.manager.manager,
-            container= focused.container,
-            )
+        focused.text_box.set_dimensions(((300 + focused.length[max] * 4), (360 + (25 * l))))
+        focused.text_box.set_text(p)
+        focused.text_box_2.set_dimensions((300,25+25*(l+1)))
+        focused.text_box_2.set_text(t)
+        focused.container.set_dimensions((focused.width + focused.length[max] * 4,focused.height + (25 * (l))))
 
 
 
