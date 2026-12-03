@@ -205,7 +205,6 @@ class CodeProcessor:
         if len(self._code_lines) > self.index and self.next_call <= time.time():
             self.process(self._code_lines[self.index][0], self._code_lines[self.index][1])
             self.index += 1
-            # self.last_call += process_delay
         elif len(self._code_lines) <= self.index:
             global active_processor
             active_processor = None

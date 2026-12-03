@@ -1,4 +1,5 @@
 import pygame
+import pygame_gui.elements
 
 from ui.element import ElementWrapper, CodeWindow, Button
 from core.math_utils import Vec2
@@ -37,7 +38,7 @@ class GUIManager:
 class GameGUIManager(GUIManager):
     def __init__(self, ui_manager):
         super().__init__(ui_manager)
-        self.moving_elements = []
+        self.moving_elements: list[tuple[pygame_gui.core.ui_element.UIElement, Vec2, Vec2]] = []
 
         def on_add_button_pressed(event):
             CodeWindow(self)
@@ -50,13 +51,14 @@ class GameGUIManager(GUIManager):
         Button(relative_rect=pygame.Rect((0, 0), (50, 50)), text="", object_id="#add_button", manager=self, click_func=on_add_button_pressed)
         Button(relative_rect=pygame.Rect((60, 0), (50, 50)), text="Tree", object_id="#tree", manager=self, click_func=on_tree_button_pressed)
 
-    def update_moving_elements(self, scroll_factor: Vec2, scale=None):
+    def update_moving_elements(self, scroll_factor: Vec2):
         for e, p, s in self.moving_elements:
-            e.set_position(tuple(p + scroll_factor))
-            if scale:
-                e.set_dimensions(tuple(s * scale))
-                for child in e.get_container().elements:
-                    child.set_dimensions(tuple(s * scale), clamp_to_container=False)
+            new_p = (p + scroll_factor)
+            e.set_position(new_p.to_tuple())
+            # if scale:
+            #     e.set_dimensions(tuple(s * scale))
+            #     for child in e.get_container().elements:
+            #         child.set_dimensions(tuple(s * scale), clamp_to_container=False)
 
     def is_mouse_over_element(self):
         mouse_pos = pygame.mouse.get_pos()
@@ -92,9 +94,9 @@ def reset_manager():
     global _active_manager, game_gui_manager
     _active_manager = game_gui_manager
 
-def update_moving_elements(scroll, scale=None):
+def update_moving_elements(scroll):
     if isinstance(_active_manager, GameGUIManager):
-        _active_manager.update_moving_elements(scroll, scale)
+        _active_manager.update_moving_elements(scroll)
 
 def is_game_manager():
     global _active_manager

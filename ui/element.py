@@ -35,8 +35,8 @@ class CodeWindow(ElementWrapper):
         self.pos : dict[int, int] = {0:0}
         self.focused : bool = False
         self.line_n : int = 0
-        self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((0, 20), (self.width, self.height + 100*self.line_n)), manager=manager.manager)
-        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager, container=self.container, click_func=None)
+        self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((300, 100), (self.width, self.height + 100*self.line_n)), manager=manager.manager)
+        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager, container=self.container)
         self.moving : bool = False
 
         super().__init__(self.container ,{
@@ -47,16 +47,13 @@ class CodeWindow(ElementWrapper):
         }, manager)
         windows.append(self)
 
-        Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="play", object_id="play", manager=manager, container=self.container, click_func=self.test)
-        Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="scale", object_id="scale", manager=manager, container=self.container, click_func=self.test)
-        manager.moving_elements.append((self.container, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
+        Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="play", object_id="play", manager=manager, container=self.container, click_func=self.run)
+        Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="scale", object_id="scale", manager=manager, container=self.container)
+        manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
 
-    def test(self, e) -> bool:
-
-        text:dict[int,str] = getattr(self, "text", None)
-        tex:str = ""
-        for i in range(len(text)):
-            tex += text[i] + "\n"
+    def run(self, e) -> bool:
+        text: dict[int,str] = getattr(self, "text", None)
+        tex: str = "\n".join(text.values())
 
         source = tex.replace("\\n", "\n")
 
@@ -76,9 +73,14 @@ class CodeWindow(ElementWrapper):
 
     def on_motion(self, event) -> bool:
         if self.moving:
-            x = self.element_internal.rect.x
-            y = self.element_internal.rect.y
-            self.element_internal.set_position((x + event.rel[0], y + event.rel[1]))
+            # x = self.element_internal.rect.x
+            # y = self.element_internal.rect.y
+            entry = next(ele for ele in self.manager.moving_elements if ele[0] == self.element_internal)
+            self.manager.moving_elements.remove(entry)
+            new_pos: Vec2 = entry[1]+event.rel
+            self.manager.moving_elements.append((self.element_internal, new_pos, entry[2]))
+            self.element_internal.set_position((new_pos+renderer.scroll_factor).to_tuple())
+
             return True
 
         return self.element_internal.rect.collidepoint(pygame.mouse.get_pos())
@@ -155,11 +157,6 @@ class CodeWindow(ElementWrapper):
                                 self.line_n -= 1
                                 if len(self.text[self.line_n]) > self.pos[self.line_n+1]:
                                     self.pos[self.line_n] = len(self.text[self.line_n])
-
-
-
-
-
                     pass
                 else:
                     if self.text[self.line_n] != "":
@@ -233,7 +230,7 @@ def draw_text():
 
 class Button(ElementWrapper):
     """This is the wrapper for any buttons on any surface or container. """
-    def __init__(self, relative_rect, text, object_id, manager, click_func=lambda e: False, container=None):
+    def __init__(self, relative_rect, text, object_id, manager, click_func: Callable[..., bool] = lambda e: False, container=None):
         button = pygame_gui.elements.UIButton(relative_rect=relative_rect, text=text, object_id=object_id, manager=manager.manager, container=container)
         button.show()
         # if click_func is not None:

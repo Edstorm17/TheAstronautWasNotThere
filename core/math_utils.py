@@ -1,4 +1,8 @@
 from __future__ import annotations
+
+from typing import Iterator
+
+
 class Vec2:
     def __init__(self, x: float = 0, y: float = 0):
         if isinstance(x, tuple):
@@ -53,7 +57,7 @@ class Vec2:
         return self / other
     def __hash__(self):
         return hash((self.x, self.y))
-    def __iter__(self):
+    def __iter__(self) -> Iterator[float]:
         yield self.x
         yield self.y
     def __eq__(self, other : Vec2):
@@ -72,3 +76,7 @@ class Vec2:
         self.x = int(self.x)
         self.y = int(self.y)
         return self
+    def __str__(self):
+        return f"Vec2({self.x}, {self.y})"
+    def to_tuple(self) -> tuple[float, float]:
+        return self.x, self.y
