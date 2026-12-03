@@ -40,7 +40,6 @@ class CodeWindow(ElementWrapper):
         self.l : int = 0
         self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((300, 100), (self.width, self.height )), manager=manager.manager)
         self.moving : bool = False
-        from ui.gui import GameGUIManager
         self.text_box_2 = pygame_gui.elements.UITextBox(
             html_text="",
             relative_rect=pygame.Rect((0, 25), (30, (24 * 1))),
@@ -60,7 +59,8 @@ class CodeWindow(ElementWrapper):
             pygame.MOUSEMOTION: self.on_motion
         }, manager)
         windows.append(self)
-        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager,container=self.container, click_func=self.test)
+        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager,
+                           container=self.container)
         Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="play", object_id="play", manager=manager, container=self.container, click_func=self.run)
         Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="scale", object_id="scale", manager=manager, container=self.container)
         manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
