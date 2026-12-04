@@ -32,7 +32,8 @@ def zoom(amount, zoom_center: Vec2):
     new_zoom_factor = min(max(zoom_factor * 1.1**amount, 0.5),3)
     scroll_factor = zoom_center - ((zoom_center-scroll_factor)/zoom_factor) * new_zoom_factor
     zoom_factor = new_zoom_factor
-    gui.update_moving_elements(scroll_factor, scale=zoom_factor)
+    gui.update_moving_elements(scroll_factor)
+
 j = pygame.image.load('assets/ui_assets/background.png')
 def draw_background(screen):
     screen.blit(j)

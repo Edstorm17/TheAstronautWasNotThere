@@ -77,9 +77,12 @@ def move_func(ctx, direction: str, steps: int):
             ctx.index -= 1
 
 def harv_func(ctx):
+    """the bridge betwen the command lines and the harvesting in game in real time """
     game1.harvest(game1.map)
 
 def jump_func(ctx, target: int, condition: int):
+    """go back to a line selected is condition is met as follow:
+    JUMP (line) (condition)"""
     if condition:
         ctx.index = target - 1
 
@@ -112,6 +115,7 @@ def greater_equals(ctx, value1: int, value2: int):
     return value1 >= value2
 
 def add(ctx, value: int, register: str):
+    """additionne """
     if not register_match.fullmatch(register):
         raise CodeException(f"Invalid register {register}.")
 
@@ -142,6 +146,7 @@ def div(ctx, value: int, register: str):
     ctx.registers[register] /= value
 
 def mul(ctx, value: int, register: str):
+    """multiply two values"""
     if not register_match.fullmatch(register):
         raise CodeException(f"Invalid register {register}.")
 
@@ -152,9 +157,11 @@ def mul(ctx, value: int, register: str):
     ctx.registers[register] *= value
 
 def andd(ctx, value1: int, value2: int):
+    """check if both values are True"""
     return int(value1 and value2)
 
 def nott(ctx, value: int):
+    """reverse the boolean of a input"""
     return int(not value)
 
 def orr(ctx, value1: int, value2: int):
@@ -202,6 +209,7 @@ Method("or", orr, INT_VAR_ARG, INT_VAR_ARG)
 Method("level", set_level, INT_VAR_ARG)
 
 class CodeProcessor:
+    """Is the main way to convert text into code, this code transform a list of string into a """
     def __init__(self):
         self._code_lines = []
         self.index = 0
@@ -229,14 +237,12 @@ class CodeProcessor:
         if len(self._code_lines) > self.index and self.next_call <= time.time():
             self.process(self._code_lines[self.index][0], self._code_lines[self.index][1])
             self.index += 1
-            # self.last_call += process_delay
         elif len(self._code_lines) <= self.index:
             global active_processor
             active_processor = None
             del self
             
     def process(self, op, args):
-        #-------> erreure de fdp; print(op, args)
         print(op, args)
         if not op in registered_methods:
             self.logger.warning(f"{self.index} Invalid operation {op}.")
@@ -260,3 +266,7 @@ def process_next_if_available():
         active_processor.process_next_line()
         return True
     return False
+
+def stop_process():
+    global active_processor
+    active_processor = None
