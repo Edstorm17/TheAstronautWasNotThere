@@ -3,6 +3,7 @@ import random
 import config
 from core.gamelayer import GameObject
 from core.math_utils import Vec2
+from core.item import items
 for_render = []
 ships = []
 states = ["fresh", "crackled", "destroyed"]
@@ -39,21 +40,36 @@ class Ship(Entity):
         ships.append(self)
 #rocks have 3 states: fresh, crackled, destroyed
 #the player can get the rock position and type, the type deetermines the hardness of the rock
-class Argon(Entity):
+class ItemEntity(Entity):
+    def __init__(self, name,  image: str, pos: Vec2):
+        super().__init__(image, pos)
+        self.name = name
+
+    def get_associated_item(self):
+        return None
+
+class Argon(ItemEntity):
     def __init__(self, pos: Vec2):
-        super().__init__("argon_item.png", pos)
-        self.name = "rock"
+        super().__init__('argon', "argon_item.png", pos)
         self.state = states[random.randint(0,2)]
         self.type = types[random.randint(0, 2)]
         self.hardness = random.randint(1, 10)
-class Gold(Entity):
+
+    def get_associated_item(self):
+        return items.argon
+
+
+class Gold(ItemEntity):
         def __init__(self, pos: Vec2):
-            super().__init__("gold_item.png", pos)
+            super().__init__('gold', "gold_item.png", pos)
             self.name = "gold"
 
             self.state = states[random.randint(0, 2)]
             self.type = types[random.randint(0, 2)]
             self.hardness = random.randint(1, 10)
+
+        def get_associated_item(self):
+            return items.gold
 
 
 class Wall(Entity):
@@ -84,6 +100,7 @@ class Bomb(Entity):
         self.state = states[random.randint(0, 2)]
         self.type = types[random.randint(0, 2)]
         self.hardness = random.randint(1, 10)
+
 SHIP = Ship(Vec2())
 
 

@@ -1,10 +1,12 @@
 import logging
+import re
 import time
-from typing import Callable, Any
-
+from typing import Callable
+from config import map_size
 from core.entity import entities
 from core.games import game1
-import re
+
+
 global colors
 from ui.colors import Colors
 
@@ -75,7 +77,7 @@ def move_func(ctx, direction: str, steps: int):
             ctx.index -= 1
 
 def harv_func(ctx):
-    game1.harvest()
+    game1.harvest(game1.map)
 
 def jump_func(ctx, target: int, condition: int):
     if condition:
@@ -86,7 +88,7 @@ def put_func(ctx, value: str | int, register: str):
         raise CodeException(f"InvaFixlid register {register}.")
 
     ctx.registers[register] = value
-    print(ctx.registers)
+    #print(ctx.registers)
 
 def get_pos_x(ctx):
     return entities.SHIP.get_pos().x
@@ -158,6 +160,27 @@ def nott(ctx, value: int):
 def orr(ctx, value1: int, value2: int):
     return int(value1 or value2)
 
+
+
+
+
+def set_level(ctx, level: int):
+    generators = {1: game1.new_level, 2: game1.new_level2, 3: game1.new_level3}
+    if level not in generators:
+        raise CodeException(f"Unknown level {level}. Valid levels: {sorted(generators)}.")
+
+    for row in game1.map.grid:
+        for i, cell in enumerate(row):
+            if cell is not None:
+                row[i] = None
+                cell.delete()
+
+    generators[level](map_size, game1.map)
+    game1.setlevel = level
+
+
+
+
 Method("mv", move_func, Argument("up", "right", "down", "left"), INT_VAR_ARG, delay=0.2)
 Method("harv", harv_func, delay=0.2)
 Method("jump", jump_func, INT_VAR_ARG, INT_VAR_ARG)
@@ -176,6 +199,7 @@ Method("mul", mul, INT_VAR_ARG, STR_ARG)
 Method("and", andd, INT_VAR_ARG, INT_VAR_ARG)
 Method("not", nott, INT_VAR_ARG)
 Method("or", orr, INT_VAR_ARG, INT_VAR_ARG)
+Method("level", set_level, INT_VAR_ARG)
 
 class CodeProcessor:
     def __init__(self):
@@ -212,6 +236,7 @@ class CodeProcessor:
             del self
             
     def process(self, op, args):
+        #-------> erreure de fdp; print(op, args)
         print(op, args)
         if not op in registered_methods:
             self.logger.warning(f"{self.index} Invalid operation {op}.")

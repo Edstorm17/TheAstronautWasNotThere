@@ -5,7 +5,7 @@ from core.entity.entities import Entity
 from core.entity import entities
 import pygame
 from core.item import items
-from core.games.game1 import map, harvest
+from core.games.game1 import harvest, map
 from core.math_utils import Vec2
 import ui.gui
 from core.games.map import Map
@@ -65,7 +65,7 @@ class Keyboard:
             entities.SHIP.move(Vec2(0, -1))
 
         if key == pygame.K_SPACE:
-            harvest(items)
+            harvest(map)
     def key_up(self, key, mod, unicode, scancode):
         self.keys_down[key] = False
 

@@ -65,6 +65,7 @@ def draw_game_layer(screen):
     for entity in entities.get_for_render():
         draw_obj_gl(entity.image, entity.get_pos(), entity.dimensions)
 
+
     for ship in entities.ships:
         draw_obj_gl(ship.image, ship.get_pos(), ship.dimensions)
 
@@ -91,8 +92,8 @@ def draw_ui_layer(screen, items):
 
 def show(img, timeout):
     timeout_images.append((img, time.time() + timeout))
-def win(g):
-    SCREEN.blit(g)
+def win(img):
+    SCREEN.blit(img)
 
 def draw_all(items):
     draw_background(SCREEN)

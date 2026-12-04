@@ -5,27 +5,27 @@ import config
 import input
 import renderer
 from core import code_processor
-from core.games.game1 import new_level
 from core.item.items import init_items
-from ui import gui
+from core.games import game1
 
+
+from ui import gui
 pygame.init()
 pygame.display.set_caption(config.TITLE)
 
 screen = pygame.display.set_mode(config.WINDOW_SIZE)
 clock = pygame.time.Clock()
 ui_manager = pygame_gui.UIManager(config.WINDOW_SIZE, theme_path="assets/ui_assets/theme.json")
-
 items = init_items()
 renderer.init(screen)
 gui.init(ui_manager)
 timer = 0
 running = True
 
-new_level(10)
-
 while running:
     time_delta = clock.tick(60)/1000
+
+    game1.update_state(10, game1.map, game1.setlevel)
 
     code_processor.process_next_if_available()
 
