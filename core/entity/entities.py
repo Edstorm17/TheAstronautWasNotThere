@@ -9,7 +9,6 @@ ships = []
 states = ["fresh", "crackled", "destroyed"]
 types = ["hardened", "softened", "crackled"]
 
-
 class Entity(GameObject):
     def __init__(self, image, pos, dimensions: Vec2 = Vec2(1, 1), auto_render=True):
         super().__init__(image, pos, dimensions)
