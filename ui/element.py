@@ -1,4 +1,3 @@
-from pydoc import html
 from typing import Callable
 from pygame.event import Event
 import pygame
@@ -7,7 +6,6 @@ import re
 import renderer
 from core import code_processor
 from core.math_utils import Vec2
-from entity import entities
 
 focused : classmethod[CodeWindow]= None
 from ui.colors import Colors
@@ -59,10 +57,9 @@ class CodeWindow(ElementWrapper):
             pygame.MOUSEMOTION: self.on_motion
         }, manager)
         windows.append(self)
-        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager,
-                           container=self.container)
-        Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="play", object_id="play", manager=manager, container=self.container, click_func=self.run)
-        Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="scale", object_id="scale", manager=manager, container=self.container)
+        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager,container=self.container)
+        Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="Play", object_id="play", manager=manager, container=self.container, click_func=self.run)
+        Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="Stop", object_id="scale", manager=manager, container=self.container,click_func=lambda e: code_processor.stop_process())
         manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
 
     def run(self, e) -> bool:
@@ -202,12 +199,13 @@ def draw_text():
     from ui.gui import GameGUIManager
     global timer
     max = 0
+    #
     for i in range(len(focused.length)):
         if focused.length[max] < focused.length[i]:
             max = i
+    #
     if focused is not None and isinstance(focused.manager, GameGUIManager):
         t = focused.text.copy()
-
         t[focused.line_n] = t[focused.line_n][0:focused.pos[focused.line_n]:] +"|" +t[focused.line_n][focused.pos[focused.line_n]::]
         p : str = ""
         for i in range(len(focused.text)):
@@ -228,7 +226,8 @@ def draw_text():
         focused.text_box_2.set_dimensions((300,25+25*(l+1)))
         focused.text_box_2.set_text(t)
         focused.container.set_dimensions((focused.width + focused.length[max] * 4,focused.height + (25 * (l))))
-
+    else:
+        print("problemo")
 
 
 

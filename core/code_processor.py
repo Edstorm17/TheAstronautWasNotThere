@@ -8,7 +8,6 @@ import re
 global colors
 from ui.colors import Colors
 
-stopping_sign:bool = False
 register_match = re.compile(r"%\w+")
 return_value_register = "%ret"
 
@@ -145,6 +144,7 @@ def div(ctx, value: int, register: str):
     ctx.registers[register] /= value
 
 def mul(ctx, value: int, register: str):
+    """multiply two values"""
     if not register_match.fullmatch(register):
         raise CodeException(f"Invalid register {register}.")
 
@@ -155,9 +155,11 @@ def mul(ctx, value: int, register: str):
     ctx.registers[register] *= value
 
 def andd(ctx, value1: int, value2: int):
+    """check if both values are True"""
     return int(value1 and value2)
 
 def nott(ctx, value: int):
+    """reverse the boolean of a input"""
     return int(not value)
 
 def orr(ctx, value1: int, value2: int):
@@ -183,6 +185,7 @@ Method("not", nott, INT_VAR_ARG)
 Method("or", orr, INT_VAR_ARG, INT_VAR_ARG)
 
 class CodeProcessor:
+    """Is the main way to convert text into code, this code transform a list of string into a """
     def __init__(self):
         self._code_lines = []
         self.index = 0
@@ -241,5 +244,5 @@ def process_next_if_available():
     return False
 
 def stop_process():
-    global stopping_sign
-    stopping_sign = True
+    global active_processor
+    active_processor = None
