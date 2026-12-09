@@ -48,8 +48,12 @@ class GameGUIManager(GUIManager):
             _active_manager = tree_gui_manager
             _active_manager.initialize()
 
+        def on_docs_button_pressed(event):
+            pass
+
         Button(relative_rect=pygame.Rect((0, 0), (50, 50)), text="", object_id="#add_button", manager=self, click_func=on_add_button_pressed)
         Button(relative_rect=pygame.Rect((60, 0), (50, 50)), text="Tree", object_id="#tree", manager=self, click_func=on_tree_button_pressed)
+        Button(relative_rect=pygame.Rect((120, 0), (50, 50)), text="Docs", object_id="#docs", manager=self, click_func=on_docs_button_pressed)
 
     def update_moving_elements(self, scroll_factor: Vec2):
         for e, p, s in self.moving_elements:
