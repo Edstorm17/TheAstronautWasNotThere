@@ -1,8 +1,7 @@
 import pygame
 import pygame_gui.elements
-
-from ui.element import ElementWrapper, CodeWindow, Button
-from core.math_utils import Vec2
+from ui.simple_element import ElementWrapper, Button
+from math_utils import Vec2
 
 class GUIManager:
     def __init__(self, ui_manager):
@@ -27,6 +26,8 @@ class GUIManager:
         if event.type in self.registered_events:
             for ele in self.registered_events[event.type]:
                 if hasattr(event, 'ui_element'):
+                    if not event.ui_element.alive():
+                        continue
                     if event.ui_element == ele.element_internal:
                         if ele.event_funcs[event.type](event):
                             ret = True
@@ -40,16 +41,21 @@ class GameGUIManager(GUIManager):
         super().__init__(ui_manager)
         self.moving_elements: list[tuple[pygame_gui.core.ui_element.UIElement, Vec2, Vec2]] = []
 
-        def on_add_button_pressed(event):
+        def on_add_button_pressed(event) -> bool:
+            from ui.code_editor import CodeWindow
             CodeWindow(self)
+            return True
 
-        def on_tree_button_pressed(event):
+        def on_tree_button_pressed(event) -> bool:
             global _active_manager
             _active_manager = tree_gui_manager
             _active_manager.initialize()
+            return True
 
         def on_docs_button_pressed(event):
-            pass
+            from ui.docs import DocsWindow
+            DocsWindow(self)
+            return True
 
         Button(relative_rect=pygame.Rect((0, 0), (50, 50)), text="", object_id="#add_button", manager=self, click_func=on_add_button_pressed)
         Button(relative_rect=pygame.Rect((60, 0), (50, 50)), text="Tree", object_id="#tree", manager=self, click_func=on_tree_button_pressed)

@@ -1,14 +1,9 @@
-import pygame
-import config
 import renderer
-from core.entity.entities import Entity
 from core.entity import entities
 import pygame
-from core.item import items
 from core.games.game1 import harvest, map
-from core.math_utils import Vec2
-import ui.gui
-from core.games.map import Map
+from math_utils import Vec2
+
 arrow_down_counter_y = 0
 arrow_down_counter_x = 0
 

@@ -2,7 +2,7 @@ from random import random
 import random
 import config
 from core.gamelayer import GameObject
-from core.math_utils import Vec2
+from math_utils import Vec2
 from core.item import items
 for_render = []
 ships = []

@@ -6,7 +6,7 @@ from core.entity import entities
 from config import TILE_SIZE
 from core.item.items import get_for_render
 import time
-from core.math_utils import Vec2
+from math_utils import Vec2
 
 SCREEN = None
 map_px_size = config.map_size*TILE_SIZE

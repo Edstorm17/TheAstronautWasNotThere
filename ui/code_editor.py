@@ -1,11 +1,12 @@
-from typing import Callable
-from pygame.event import Event
+import re
+
 import pygame
 import pygame_gui
-import re
+
 import renderer
 from core import code_processor
-from core.math_utils import Vec2
+from math_utils import Vec2
+from ui.simple_element import ElementWrapper, Button
 
 focused : classmethod[CodeWindow]= None
 from ui.colors import Colors
@@ -16,13 +17,6 @@ box_y = 50
 timer = 0
 line_height = 85
 windows = []
-
-class ElementWrapper:
-    def __init__(self, element_internal, event_funcs: dict[int, Callable[[Event], bool]], manager):
-        self.element_internal = element_internal
-        self.event_funcs = event_funcs
-        self.manager = manager
-        manager.register_events(self)
 
 class CodeWindow(ElementWrapper):
     """This code makes codes windows to allow player to code in game. This class work with a Manager set by the ElementWrapper"""
@@ -83,7 +77,6 @@ class CodeWindow(ElementWrapper):
             processor.append_line((op, args))
 
         return True
-
 
     def on_motion(self, event) -> bool:
         if self.moving:
@@ -228,18 +221,6 @@ def draw_text():
         focused.container.set_dimensions((focused.width + focused.length[max] * 4,focused.height + (25 * (l))))
     else:
         print("problemo")
-
-
-
-
-class Button(ElementWrapper):
-    """This is the wrapper for any buttons on any surface or container. """
-    def __init__(self, relative_rect, text, object_id, manager, click_func: Callable[..., bool] = lambda e: False, container=None):
-        button = pygame_gui.elements.UIButton(relative_rect=relative_rect, text=text, object_id=object_id, manager=manager.manager, container=container)
-        button.show()
-        # if click_func is not None:
-        super().__init__(button, {pygame_gui.UI_BUTTON_PRESSED: click_func}, manager)
-
 
 def is_mouse_over(element: ElementWrapper):
     return element.element_internal.rect.collidepoint(pygame.mouse.get_pos())

@@ -2,7 +2,7 @@ import pygame
 import pygame_gui
 import ui.gui
 import config
-from ui.element import ElementWrapper, Button
+from ui.code_editor import ElementWrapper, Button
 from core.item import items
 
 
@@ -12,7 +12,7 @@ class TreeWindow(ElementWrapper):
         self.clicked_on = False
         super().__init__(ele, {
             pygame_gui.UI_WINDOW_CLOSE: self.on_window_close,
-            pygame.MOUSEMOTION: lambda e: ele.rect.collidepoint(pygame.mouse.get_pos()) | self.clicked_on,
+            pygame.MOUSEMOTION: lambda e: ele.rect.collidepoint(pygame.mouse.get_pos()) & self.clicked_on,
             pygame.MOUSEBUTTONDOWN: self.on_click,
             pygame.MOUSEBUTTONUP: self.on_up
         }, manager)

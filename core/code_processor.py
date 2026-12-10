@@ -167,10 +167,6 @@ def nott(ctx, value: int):
 def orr(ctx, value1: int, value2: int):
     return int(value1 or value2)
 
-
-
-
-
 def set_level(ctx, level: int):
     generators = {1: game1.new_level, 2: game1.new_level2, 3: game1.new_level3}
     if level not in generators:
@@ -185,10 +181,7 @@ def set_level(ctx, level: int):
     generators[level](map_size, game1.map)
     game1.setlevel = level
 
-
-
-
-Method("mv", move_func, Argument("up", "right", "down", "left"), INT_VAR_ARG, delay=0.2)
+Method("move", move_func, Argument("up", "right", "down", "left"), INT_VAR_ARG, delay=0.2)
 Method("harv", harv_func, delay=0.2)
 Method("jump", jump_func, INT_VAR_ARG, INT_VAR_ARG)
 Method("put", put_func, VAR_ARG, STR_ARG)

@@ -1,6 +1,6 @@
 import pygame
 from pygame.sprite import Sprite
-from core.math_utils import Vec2
+from math_utils import Vec2
 import config
 
 

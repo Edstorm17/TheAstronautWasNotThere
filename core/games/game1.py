@@ -4,7 +4,7 @@ import renderer
 from core.games.map import Map
 from config import map_size
 from core.entity.entities import Argon, SHIP, Entity, Gold
-from core.math_utils import Vec2
+from math_utils import Vec2
 from core.item import items
 
 

@@ -1,4 +1,4 @@
-from core.math_utils import Vec2
+from math_utils import Vec2
 class Map:
     def __init__(self, world_size : Vec2):
         self.grid = []
