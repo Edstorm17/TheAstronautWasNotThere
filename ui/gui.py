@@ -45,22 +45,26 @@ class GUIManager:
         return ret
 
 class GameGUIManager(GUIManager):
+    """le gérant de tous les créateurs de windows, sert a initialiser les fenêtres"""
     def __init__(self, ui_manager):
         super().__init__(ui_manager)
         self.moving_elements: list[tuple[pygame_gui.core.ui_element.UIElement, Vec2, Vec2]] = []
 
         def on_add_button_pressed(event) -> bool:
+            """lorsque on apuis sur le bouton, fait une code window"""
             from ui.code_editor import CodeWindow
             CodeWindow(self)
             return True
 
         def on_tree_button_pressed(event) -> bool:
+            """losrque appuyé, ouvre l'arbre de recherche"""
             global _active_manager
             _active_manager = tree_gui_manager
             _active_manager.initialize()
             return True
 
         def on_docs_button_pressed(event):
+            """lorsque appuyé , ouvre la documentation """
             from ui.docs import DocsWindow
             DocsWindow(self)
             return True
@@ -70,6 +74,7 @@ class GameGUIManager(GUIManager):
         Button(relative_rect=pygame.Rect((120, 0), (50, 50)), text="Docs", object_id="#docs", manager=self, click_func=on_docs_button_pressed)
 
     def update_moving_elements(self, scroll_factor: Vec2):
+        """bouge les éléments"""
         for e, p, s in self.moving_elements:
             new_p = (p + scroll_factor)
             e.set_position(new_p.to_tuple())
@@ -79,6 +84,7 @@ class GameGUIManager(GUIManager):
             #         child.set_dimensions(tuple(s * scale), clamp_to_container=False)
 
     def is_mouse_over_element(self):
+        """regarde si il clique en plus d'être sur une windows"""
         mouse_pos = pygame.mouse.get_pos()
         for e, _, _ in self.moving_elements:
             if e.rect.collidepoint(mouse_pos):
@@ -86,10 +92,12 @@ class GameGUIManager(GUIManager):
         return False
 
 class TreeGUIManager(GUIManager):
+    """le gérant des pages de recherches"""
     def __init__(self, manager):
         super().__init__(manager)
 
     def initialize(self):
+        """débute un arbre de recherche"""
         from ui.tree import TreeWindow
         TreeWindow(self)
 
@@ -98,6 +106,7 @@ game_gui_manager: GameGUIManager | None = None
 tree_gui_manager: TreeGUIManager  | None = None
 
 def init(ui_manager):
+    """inutile"""
     global game_gui_manager, _active_manager, tree_gui_manager
     game_gui_manager = GameGUIManager(ui_manager)
     tree_gui_manager = TreeGUIManager(ui_manager)
@@ -105,22 +114,27 @@ def init(ui_manager):
     _active_manager = game_gui_manager
 
 def current_manager():
+    """détermine quel est le manager principal """
     global _active_manager
     return _active_manager
 
 def reset_manager():
+    """chamge le current manager"""
     global _active_manager, game_gui_manager
     _active_manager = game_gui_manager
 
 def update_moving_elements(scroll):
+    """bouge À NOUVEAU LES CRISS DE TRUCS C RÉPÉTÉ 10 FOIS"""
     if isinstance(_active_manager, GameGUIManager):
         _active_manager.update_moving_elements(scroll)
 
 def is_game_manager():
+    """check si c le geame manager"""
     global _active_manager
     return isinstance(_active_manager, GameGUIManager)
 
 def is_mouse_over_element():
+    """encore une fois si la souris est sous un élément """
     if is_game_manager():
         mouse_pos = pygame.mouse.get_pos()
         for e, _, _ in _active_manager.moving_elements:
