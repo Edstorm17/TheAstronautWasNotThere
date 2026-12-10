@@ -74,6 +74,7 @@ class CodeWindow(ElementWrapper):
         return True
 
     def errorr(self, error):
+        """le gestionnaire d'erreurs"""
         self.error = True
         ll = pygame_gui.elements.UITextBox(
             html_text=f"ERROR <font color=F01313>{str(error)}",
@@ -85,12 +86,15 @@ class CodeWindow(ElementWrapper):
         self.text_box.set_dimensions(((300 + self.length[max] * 4), 600))
 
     def kill_error(self, but: pygame_gui.elements.UIButton, box: pygame_gui.elements.UITextBox):
+        """ferme les erreurs"""
         but.killl()
         box.kill()
         self.error = False
         return True
 
     def run(self, e) -> bool:
+        """losqu'une nouvelle fenêtre de code se lance, elle ajoute automatiquement les fonctions
+        avec un certain évènement pour les checks a chaque tick """
 
         text = getattr(self, "text", None)
         tex:str = ""
