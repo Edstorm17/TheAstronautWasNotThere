@@ -22,20 +22,14 @@ gui.init(ui_manager)
 timer = 0
 running = True
 
-while running:
+def handle_events(events):
     """la boucle baclava !"""
-    time_delta = clock.tick(60)/1000
-
-    game1.update_state(10, game1.map, game1.setlevel)
-
-    code_processor.process_next_if_available()
-    paywall.update_popup()
-
-    for event in pygame.event.get():
+    for event in events:
         if not (gui._active_manager.handle_event(event) or ui_manager.process_events(event)):
 
             match event.type:
                 case pygame.QUIT:
+                    global running
                     running = False
                 case pygame.MOUSEBUTTONDOWN:
                     input.mouse.button_down(event.pos, event.button, event.touch)
@@ -48,10 +42,18 @@ while running:
                 case pygame.KEYUP:
                     input.keyboard.key_up(event.key, event.mod, event.unicode, event.scancode)
 
+while running:
+    time_delta = clock.tick(60)/1000
+
+    game1.update_state(10, game1.map, game1.setlevel)
+
+    code_processor.process_next_if_available()
+    paywall.update_popup()
+
+    handle_events(pygame.event.get())
+
     ui_manager.update(time_delta)
     renderer.draw_all(items)
     ui_manager.draw_ui(screen)
 
     pygame.display.flip()
-
-pygame.quit()
