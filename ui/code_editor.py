@@ -34,6 +34,7 @@ class CodeWindow(ElementWrapper):
         self.l : int = 0
         self.container = pygame_gui.elements.UIPanel(relative_rect=pygame.Rect((300, 100), (self.width, self.height )), manager=manager.manager)
         self.moving : bool = False
+        self.error : bool = False
         self.text_box_2 = pygame_gui.elements.UITextBox(
             html_text="",
             relative_rect=pygame.Rect((0, 25), (30, (24 * 1))),
@@ -72,6 +73,23 @@ class CodeWindow(ElementWrapper):
         del self
         return True
 
+    def errorr(self, error):
+        self.error = True
+        ll = pygame_gui.elements.UITextBox(
+            html_text=f"ERROR <font color=F01313>{str(error)}",
+            relative_rect=pygame.Rect((90,90),(len(str(error))*4,30)),
+            manager=self.manager.manager,
+        )
+        bb = Button(relative_rect=pygame.Rect((90,70),(20,20)),text="Del",object_id="kill", manager=self.manager, container=None, click_func=lambda e: self.kill_error(bb, ll))
+        self.error = True
+        self.text_box.set_dimensions(((300 + self.length[max] * 4), 600))
+
+    def kill_error(self, but: pygame_gui.elements.UIButton, box: pygame_gui.elements.UITextBox):
+        but.killl()
+        box.kill()
+        self.error = False
+        return True
+
     def run(self, e) -> bool:
 
         text = getattr(self, "text", None)
@@ -81,7 +99,7 @@ class CodeWindow(ElementWrapper):
 
         source = tex.replace("\\n", "\n")
 
-        processor = code_processor.new_processor()
+        processor = code_processor.new_processor(self.errorr)
         ls = source.splitlines()
 
         for raw in ls:
@@ -107,10 +125,12 @@ class CodeWindow(ElementWrapper):
         return self.element_internal.rect.collidepoint(pygame.mouse.get_pos())
 
     def on_up(self, event) -> bool:
+        """désactive le mouvement lorsque le click gauche est intérompu"""
         self.moving = False
         return False
 
     def on_click(self, event) -> bool:
+        """c'est la fonction pour décider quels sont les fonctions activées par"""
         global focused
         if not is_mouse_over(self):
             return False
@@ -205,7 +225,7 @@ class CodeWindow(ElementWrapper):
 
 
 def draw_text():
-    """"""
+    """transforme le texte string en html """
     from ui.gui import GameGUIManager
     global timer
     max = 0
@@ -231,7 +251,10 @@ def draw_text():
         t:str = ""
         for i in range(len(focused.length)):
             t += f"{i}.<br>"
-        focused.text_box.set_dimensions(((300 + focused.length[max] * 4), (360 + (25 * l))))
+        if focused.error:
+            focused.text_box.set_dimensions(((300 + focused.length[max] * 4), (600)))
+        else:
+            focused.text_box.set_dimensions(((300 + focused.length[max] * 4), (360 + (25 * l))))
         focused.text_box.set_text(p)
         focused.text_box_2.set_dimensions((300,25+25*(l+1)))
         focused.text_box_2.set_text(t)
@@ -240,4 +263,5 @@ def draw_text():
         print("problemo")
 
 def is_mouse_over(element: ElementWrapper):
+    """si la souris est sur un élément, fait une fonction"""
     return element.element_internal.rect.collidepoint(pygame.mouse.get_pos())

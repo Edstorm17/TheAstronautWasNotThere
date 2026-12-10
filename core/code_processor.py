@@ -203,11 +203,12 @@ Method("level", set_level, INT_VAR_ARG)
 
 class CodeProcessor:
     """Is the main way to convert text into code, this code transform a list of string into a """
-    def __init__(self):
+    def __init__(self, error_callback: Callable[[CodeException], None]):
         self._code_lines = []
         self.index = 0
         self.next_call = time.time()
         self.logger = logging.getLogger(__name__)
+        self.error_callback = error_callback
 
         self.registers = {}
 
@@ -239,19 +240,23 @@ class CodeProcessor:
         print(op, args)
         if not op in registered_methods:
             self.logger.warning(f"{self.index} Invalid operation {op}.")
+            self.error_callback(CodeException(f"{self.index} Invalid operation {op}."))
+            return False
         try:
             ret = registered_methods[op].call(self, args)
             self.registers[return_value_register] = ret
         except CodeException as e:
             self.logger.warning(e)
+            self.error_callback(e)
+            return False
 
         return True
             
 active_processor: CodeProcessor | None = None
 
-def new_processor():
+def new_processor(error_callback: Callable[[CodeException], None]):
     global active_processor
-    active_processor = CodeProcessor()
+    active_processor = CodeProcessor(error_callback)
     return active_processor
 
 def process_next_if_available():
