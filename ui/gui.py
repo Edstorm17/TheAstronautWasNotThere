@@ -4,11 +4,15 @@ from ui.simple_element import ElementWrapper, Button
 from math_utils import Vec2
 
 class GUIManager:
+    """Le gestionnaire de toutes les fênetres/Boutons et Ui elements pour gérer:
+    - les évènements enregistrés
+    - la mise à mort de la fenêtre"""
     def __init__(self, ui_manager):
         self.manager = ui_manager
         self.registered_events: dict[int, list[ElementWrapper]] = {}
 
     def initialize(self):
+        """Édouard classique sa sert absolument à rien """
         pass
 
     def register_events(self, element: ElementWrapper):
@@ -35,6 +39,18 @@ class GUIManager:
                     if ele.event_funcs[event.type](event):
                         ret = True
         return ret
+
+    def killl(self):
+        self.killed = True
+        self.registered_events = {}
+        self.container.kill()
+        self.move.killl()
+        self.b1.killl()
+        self.b2.killl()
+        self.b3.killl()
+        self.text_box.kill()
+        self.text_box_2.kill()
+
 
 class GameGUIManager(GUIManager):
     def __init__(self, ui_manager):

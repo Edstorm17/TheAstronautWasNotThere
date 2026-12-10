@@ -14,7 +14,11 @@ class ElementWrapper:
 class Button(ElementWrapper):
     """This is the wrapper for any buttons on any surface or container. """
     def __init__(self, relative_rect, text, object_id, manager, click_func: Callable[..., bool] = lambda e: False, container=None):
-        button = pygame_gui.elements.UIButton(relative_rect=relative_rect, text=text, object_id=object_id, manager=manager.manager, container=container)
-        button.show()
+        self.id = object_id
+        self.button = pygame_gui.elements.UIButton(relative_rect=relative_rect, text=text, object_id=object_id, manager=manager.manager, container=container)
+        self.button.show()
         # if click_func is not None:
-        super().__init__(button, {pygame_gui.UI_BUTTON_PRESSED: click_func}, manager)
+        super().__init__(self.button, {pygame_gui.UI_BUTTON_PRESSED: click_func}, manager)
+
+    def killl(self):
+        self.button.kill()

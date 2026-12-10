@@ -1,9 +1,12 @@
+from tkinter import BooleanVar
+
 import pygame
 import re
 
 import pygame_gui
 
 import renderer
+import ui.gui
 from core import code_processor
 from math_utils import Vec2
 from ui.simple_element import ElementWrapper, Button
@@ -52,9 +55,10 @@ class CodeWindow(ElementWrapper):
         }, manager)
         windows.append(self)
         self.move = Button(relative_rect=pygame.Rect((45, 0), (45, 25)), text="move", object_id="move", manager=manager,container=self.container)
-        Button(relative_rect=pygame.Rect((0, 0), (45, 25)), text="Play", object_id="play", manager=manager, container=self.container, click_func=self.run)
-        Button(relative_rect=pygame.Rect((90, 0), (45, 25)), text="Stop", object_id="scale", manager=manager, container=self.container,click_func=lambda e: code_processor.stop_process())
-        Button(relative_rect=pygame.Rect((135, 0), (28, 25)), text="Del", object_id="Del", manager=manager,container=self.container, click_func=lambda e: killl())
+        self.b1 = Button(relative_rect=pygame.Rect((0, 0), (45, 25)), text="Play", object_id="play", manager=manager, container=self.container, click_func=self.run)
+        self.b2 = Button(relative_rect=pygame.Rect((90, 0), (45, 25)), text="Stop", object_id="scale", manager=manager, container=self.container,click_func=lambda e: code_processor.stop_process())
+        self.b3 = Button(relative_rect=pygame.Rect((135, 0), (28, 25)), text="Del", object_id="Del", manager=manager,container=self.container, click_func=lambda e: ui.gui.GUIManager.killl(self))
+        self.killed : bool = False
         manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
 
     def run(self, e) -> bool:
@@ -101,8 +105,9 @@ class CodeWindow(ElementWrapper):
             return False
         if self.move.element_internal.rect.collidepoint(pygame.mouse.get_pos()):
             self.moving = True
-        self.focused = True
-        focused = self
+        if not self.killed:
+            self.focused = True
+            focused = self
         return False
 
     def on_key_down(self, event) -> bool:
@@ -114,7 +119,7 @@ class CodeWindow(ElementWrapper):
         """
         global max
         global focused
-        if focused == self:
+        if focused == self and not self.killed:
             if event.key == pygame.K_BACKSPACE:
                 if self.text[self.line_n] == "":
                     if self.line_n > 0:
@@ -194,11 +199,11 @@ def draw_text():
     global timer
     max = 0
     #
-    for i in range(len(focused.length)):
-        if focused.length[max] < focused.length[i]:
-            max = i
     #
     if focused is not None and isinstance(focused.manager, GameGUIManager):
+        for i in range(len(focused.length)):
+            if focused.length[max] < focused.length[i]:
+                max = i
         t = focused.text.copy()
         t[focused.line_n] = t[focused.line_n][0:focused.pos[focused.line_n]:] +"|" +t[focused.line_n][focused.pos[focused.line_n]::]
         p : str = ""
@@ -225,6 +230,3 @@ def draw_text():
 
 def is_mouse_over(element: ElementWrapper):
     return element.element_internal.rect.collidepoint(pygame.mouse.get_pos())
-
-def killl():
-    focused.container.kill()
