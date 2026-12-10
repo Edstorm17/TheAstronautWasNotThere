@@ -80,7 +80,7 @@ class CodeWindow(ElementWrapper):
             relative_rect=pygame.Rect((90,90),(len(str(error))*4,30)),
             manager=self.manager.manager,
         )
-        bb = Button(relative_rect=pygame.Rect((90,70),(20,20)),text="Del",object_id="kill", manager=self.manager, container=None, click_func=lambda e: self.kill_error(bb, ll))
+        bb = Button(relative_rect=pygame.Rect((90,70),(30,20)),text="Del",object_id="kill", manager=self.manager, container=None, click_func=lambda e: self.kill_error(bb, ll))
         self.error = True
         self.text_box.set_dimensions(((300 + self.length[max] * 4), 600))
 
