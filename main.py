@@ -8,7 +8,7 @@ from core import code_processor
 from core.item.items import init_items
 from core.games import game1
 
-
+from ui import paywall
 from ui import gui
 pygame.init()
 pygame.display.set_caption(config.TITLE)
@@ -28,6 +28,7 @@ while running:
     game1.update_state(10, game1.map, game1.setlevel)
 
     code_processor.process_next_if_available()
+    paywall.update_popup()
 
     for event in pygame.event.get():
         if not (gui._active_manager.handle_event(event) or ui_manager.process_events(event)):
