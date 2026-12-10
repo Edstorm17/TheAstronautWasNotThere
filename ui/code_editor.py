@@ -1,6 +1,6 @@
+import pygame
 import re
 
-import pygame
 import pygame_gui
 
 import renderer
@@ -51,9 +51,10 @@ class CodeWindow(ElementWrapper):
             pygame.MOUSEMOTION: self.on_motion
         }, manager)
         windows.append(self)
-        self.move = Button(relative_rect=pygame.Rect((50, 0), (50, 25)), text="move", object_id="move", manager=manager,container=self.container)
-        Button(relative_rect=pygame.Rect((0, 0), (50, 25)), text="Play", object_id="play", manager=manager, container=self.container, click_func=self.run)
-        Button(relative_rect=pygame.Rect((100, 0), (50, 25)), text="Stop", object_id="scale", manager=manager, container=self.container,click_func=lambda e: code_processor.stop_process())
+        self.move = Button(relative_rect=pygame.Rect((45, 0), (45, 25)), text="move", object_id="move", manager=manager,container=self.container)
+        Button(relative_rect=pygame.Rect((0, 0), (45, 25)), text="Play", object_id="play", manager=manager, container=self.container, click_func=self.run)
+        Button(relative_rect=pygame.Rect((90, 0), (45, 25)), text="Stop", object_id="scale", manager=manager, container=self.container,click_func=lambda e: code_processor.stop_process())
+        Button(relative_rect=pygame.Rect((135, 0), (28, 25)), text="Del", object_id="Del", manager=manager,container=self.container, click_func=lambda e: killl())
         manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
 
     def run(self, e) -> bool:
@@ -224,3 +225,6 @@ def draw_text():
 
 def is_mouse_over(element: ElementWrapper):
     return element.element_internal.rect.collidepoint(pygame.mouse.get_pos())
+
+def killl():
+    focused.container.kill()
