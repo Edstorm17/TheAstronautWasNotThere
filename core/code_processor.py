@@ -40,6 +40,7 @@ class Argument:
 registered_methods: dict[str, Method] = {}
 
 class Method:
+    """le gérant des fonctions pour les codes windows"""
     def __init__(self, name: str, function: Callable, *arg_types: Argument, delay=0.0):
         self.name: str = name
         self.func: Callable = function
@@ -126,6 +127,7 @@ def add(ctx, value: int, register: str):
     ctx.registers[register] += value
 
 def sub(ctx, value: int, register: str):
+    """soustrait x par y dans z"""
     if not register_match.fullmatch(register):
         raise CodeException(f"Invalid register {register}.")
 
@@ -136,6 +138,7 @@ def sub(ctx, value: int, register: str):
     ctx.registers[register] -= value
 
 def div(ctx, value: int, register: str):
+    """divise x par y dans z"""
     if not register_match.fullmatch(register):
         raise CodeException(f"Invalid register {register}.")
 
@@ -168,6 +171,7 @@ def orr(ctx, value1: int, value2: int):
     return int(value1 or value2)
 
 def set_level(ctx, level: int):
+    """set la map au niveau demandé"""
    #charge a level si le precedent est finis
     if level not in game1.LEVELS:
         error = f"Unknown level {level}. Valid levels: {sorted(game1.LEVELS)}."
@@ -215,19 +219,24 @@ class CodeProcessor:
         self.move_counter = 0
         
     def append_line(self, line: tuple[str, list[str]]):
+        """ajoute une nouvelle ligne de code dans le processeur"""
         self._code_lines.append(line)
         
     def append_lines(self, lines: list[tuple[str, list[str]]]):
+        """Ajoute LES lignes au code dans le processeur"""
         for line in lines:
             self.append_line(line)
             
     def set_index(self, idx):
+        """met l'index d'ou il en est dans le code a runner"""
         self.index = idx
 
     def set_delay(self, seconds):
+        """le délai avant de lire la prochaine ligne de code"""
         self.next_call = time.time() + seconds
 
     def process_next_line(self):
+        """fait juste regarder les prochaines lignes """
         if len(self._code_lines) > self.index and self.next_call <= time.time():
             self.process(self._code_lines[self.index][0], self._code_lines[self.index][1])
             self.index += 1
@@ -237,6 +246,7 @@ class CodeProcessor:
             del self
             
     def process(self, op, args):
+        """éxécute la fonction suivante """
         print(op, args)
         if not op in registered_methods:
             self.logger.warning(f"{self.index} Invalid operation {op}.")
@@ -255,16 +265,19 @@ class CodeProcessor:
 active_processor: CodeProcessor | None = None
 
 def new_processor(error_callback: Callable[[CodeException], None]):
+    """s'ajoute avec une nouvelle fenetre de code """
     global active_processor
     active_processor = CodeProcessor(error_callback)
     return active_processor
 
 def process_next_if_available():
+    """attend pour la prochaine fois qu'il peut process une ligned ecode de codign window """
     if active_processor:
         active_processor.process_next_line()
         return True
     return False
 
 def stop_process():
+    """quand on arrête la fonction"""
     global active_processor
     active_processor = None
