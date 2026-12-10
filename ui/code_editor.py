@@ -1,4 +1,3 @@
-from tkinter import BooleanVar
 
 import pygame
 import re
