@@ -23,7 +23,7 @@ timer = 0
 running = True
 
 def handle_events(events):
-    """la boucle baclava !"""
+    """la boucle prnicipal baclava !"""
     for event in events:
         if not (gui._active_manager.handle_event(event) or ui_manager.process_events(event)):
 
