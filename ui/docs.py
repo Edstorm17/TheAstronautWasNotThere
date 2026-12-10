@@ -22,6 +22,7 @@ class DocsWindow(ElementWrapper):
         super().__init__(
             window,
             {
+                pygame_gui.UI_WINDOW_CLOSE: self.on_window_close,
                 pygame.MOUSEMOTION: lambda e: window.rect.collidepoint(pygame.mouse.get_pos()) & self.clicked_on,
                 pygame.MOUSEBUTTONDOWN: self.on_click,
                 pygame.MOUSEBUTTONUP: self.on_up
@@ -29,10 +30,21 @@ class DocsWindow(ElementWrapper):
             manager
         )
 
-    def on_click(self, event):
-        self.clicked_on = True
+    def on_window_close(self, event):
+        self.manager.unregister_events(self)
+        del self
         return False
 
+    def on_click(self, event):
+        if event.button <= 3:
+            self.clicked_on = True
+            return False
+        else:
+            return True
+
     def on_up(self, event):
-        self.clicked_on = False
-        return False
+        if event.button <= 3:
+            self.clicked_on = False
+            return False
+        else:
+            return True

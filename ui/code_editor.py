@@ -57,9 +57,21 @@ class CodeWindow(ElementWrapper):
         self.move = Button(relative_rect=pygame.Rect((45, 0), (45, 25)), text="move", object_id="move", manager=manager,container=self.container)
         self.b1 = Button(relative_rect=pygame.Rect((0, 0), (45, 25)), text="Play", object_id="play", manager=manager, container=self.container, click_func=self.run)
         self.b2 = Button(relative_rect=pygame.Rect((90, 0), (45, 25)), text="Stop", object_id="scale", manager=manager, container=self.container,click_func=lambda e: code_processor.stop_process())
-        self.b3 = Button(relative_rect=pygame.Rect((135, 0), (28, 25)), text="Del", object_id="Del", manager=manager,container=self.container, click_func=lambda e: ui.gui.GUIManager.killl(self))
+        self.b3 = Button(relative_rect=pygame.Rect((135, 0), (28, 25)), text="Del", object_id="Del", manager=manager,container=self.container, click_func=self.kill_window)
         self.killed : bool = False
         manager.moving_elements.append((self.element_internal, Vec2(300 - renderer.scroll_factor.x, 100 - renderer.scroll_factor.y), Vec2(260, 70)))
+
+    def kill_window(self, event):
+        self.manager.unregister_events(self)
+        self.container.kill()
+        self.move.killl()
+        self.b1.killl()
+        self.b2.killl()
+        self.b3.killl()
+        self.text_box.kill()
+        self.text_box_2.kill()
+        del self
+        return True
 
     def run(self, e) -> bool:
 

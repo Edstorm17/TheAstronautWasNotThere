@@ -3,7 +3,6 @@ from typing import Callable
 import pygame_gui
 from pygame import Event
 
-
 class ElementWrapper:
     def __init__(self, element_internal, event_funcs: dict[int, Callable[[Event], bool]], manager):
         self.element_internal = element_internal
@@ -21,4 +20,6 @@ class Button(ElementWrapper):
         super().__init__(self.button, {pygame_gui.UI_BUTTON_PRESSED: click_func}, manager)
 
     def killl(self):
+        self.manager.unregister_events(self)
         self.button.kill()
+        del self

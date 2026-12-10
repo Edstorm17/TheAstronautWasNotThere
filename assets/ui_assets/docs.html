@@ -1,13 +1,25 @@
-<p style="font-size: 32px; font-weight: bold">Welcome to The Astronaut Was Not There</p>
-<p style="font-size: 24px; font-style: italic">The following documentation might be helpful to get started.</p>
-<p style="font-size: 20px; font-weight: bold">Methods</p>
-<p style="color: blue">move up|right|down|left amount<span style="color: initial;"> : Takes two arguments. A literal string representing the direction and an int representing the amount of squares to move the ship by. 200ms delay.</span></p>
-<p style="color: blue">harv<span style="color: initial;"> : Takes no arguments. Harvests the entity below the ship. 200ms delay.</span></p>
-<p style="color: blue">jump destination condition<span style="color: initial;"> : Takes two arguments. An int representing the destination code line to jump to and an int representing the condition to jump.</span></p>
-<p style="color: blue">put value register<span style="color: initial;"> : Takes two arguments. An int or string representing the value to store and the destination register respecting the format: %&lt;register_name&gt;.</span></p>
-<p style="color: blue">posx<span style="color: initial;"> : Takes no arguments. Returns the ship's current x position as an int and stores it in the %ret register.</span></p>
-<p style="color: blue">posy<span style="color: initial;"> : Takes no arguments. Returns the ship's current y position as an int and stores it in the %ret register.</span></p>
-<p style="color: blue">eq value1 value2<span style="color: initial;"> : Takes two arguments. An int or string representing the first value to compare and an int or string representing the second value to compare. Returns the result of the equality comparison between the two values as an int and stores into the %ret register.</span></p>
-<p style="color: blue">sm value1 value2<span style="color: initial;"> : Takes two arguments. An int or string representing the first value to compare and an int or string representing the second value to compare. Returns the result of the less than comparison between the two values as an int and stores it into the %ret register.</span></p>
-<p style="color: blue">gr value1 value2<span style="color: initial;"> : Takes two arguments. An int or string representing the first value to compare and an int or string representing the second value to compare. Returns the result of the greater than comparison between the two values as an int and stores it into the %ret register.</span></p>
+<p>
+    <font size="6"><b>Welcome to The Astronaut Was Not There</b></font><br>
+    <font size="5"><i>The following documentation might be helpful to get started.</i></font>
+</p>
+<p><font size="5"><b>Methods</b></font></p>
+<p><font color="#0000FF">move up|right|down|left amount</font> : Takes two arguments. A literal string representing the direction and an int representing the amount of squares to move the ship by. 200ms delay.</p>
+<p><font color="#0000FF">harv</font> : Takes no arguments. Harvests the entity below the ship. 200ms delay.</p>
+<p><font color="#0000FF">jump destination condition</font> : Takes two arguments. An int representing the destination code line to jump to and an int representing the condition to execute the jump.</p>
+<p><font color="#0000FF">put value register</font> : Takes two arguments. An int or string representing the value to store and the destination register respecting the format: %&lt;register_name&gt;.</p>
+<p><font color="#0000FF">posx</font> : Takes no arguments. Returns the ship's current x position as an int and stores it in the %ret register.</p>
+<p><font color="#0000FF">posy</font> : Takes no arguments. Returns the ship's current y position as an int and stores it in the %ret register.</p>
+<p><font color="#0000FF">level target</font> : Takes one arguments. An int representing the target level to set.</p>
+<p><font color="#0000FF">eq value1 value2</font> : Takes two arguments. An int or string representing the first value to compare and an int or string representing the second value to compare. Returns the result of the equality comparison between the two values as an int and stores into the %ret register.</p>
+<p><font color="#0000FF">sm value1 value2</font> : Takes two arguments. An int representing the first value to compare and an int representing the second value to compare. Returns the result of the less than comparison between the two values as an int and stores it into the %ret register.</p>
+<p><font color="#0000FF">gr value1 value2</font> : Takes two arguments. An int representing the first value to compare and an int representing the second value to compare. Returns the result of the greater than comparison between the two values as an int and stores it into the %ret register.</p>
+<p><font color="#0000FF">sme value1 value2</font> : Takes two arguments. An int representing the first value to compare and an int representing the second value to compare. Returns the result of the less or equals than comparison between the two values as an int and stores it into the %ret register.</p>
+<p><font color="#0000FF">gre value1 value2</font> : Takes two arguments. An int representing the first value to compare and an int representing the second value to compare. Returns the result of the greater or equals than comparison between the two values as an int and stores it into the %ret register.</p>
+<p><font color="#0000FF">add value register</font> : Takes two arguments. An int representing the value to add to the target register and the target register respecting the format: %&lt;register_name&gt;.</p>
+<p><font color="#0000FF">sub value register</font> : Takes two arguments. An int representing the value to subtract from the target register and the target register respecting the format: %&lt;register_name&gt;.</p>
+<p><font color="#0000FF">mul value register</font> : Takes two arguments. An int representing the value to multiply the target register with and the target register respecting the format: %&lt;register_name&gt;.</p>
+<p><font color="#0000FF">div value register</font> : Takes two arguments. An int representing the value to divide to the target register with and the target register respecting the format: %&lt;register_name&gt;.</p>
+<p><font color="#0000FF">and value1 value2</font> : Takes two arguments. An int representing the first value to compare and an int representing the second value to compare. Returns the result of the AND comparison between the two values as an int and stores it into the %ret register.</p>
+<p><font color="#0000FF">or value1 value2</font> : Takes two arguments. An int representing the first value to compare and an int representing the second value to compare. Returns the result of the OR comparison between the two values as an int and stores it into the %ret register.</p>
+<p><font color="#0000FF">not value</font> : Takes one arguments. An int representing the value to invert. Returns the result of the NOT operation on the value as an int and stores it into the %ret register.</p>
 

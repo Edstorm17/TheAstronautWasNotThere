@@ -8,11 +8,12 @@ from core.item import items
 
 class TreeWindow(ElementWrapper):
     def __init__(self, manager):
-        ele = pygame_gui.elements.UIWindow(rect=pygame.Rect(0, 0, 800, 600), manager=manager.manager, window_display_title="Upgrades", always_on_top=True)
+        ele = pygame_gui.elements.UIWindow(rect=pygame.Rect(0, 0, 800, 600), manager=manager.manager, window_display_title="Upgrades", always_on_top=True, draggable=False)
+
         self.clicked_on = False
         super().__init__(ele, {
             pygame_gui.UI_WINDOW_CLOSE: self.on_window_close,
-            pygame.MOUSEMOTION: lambda e: ele.rect.collidepoint(pygame.mouse.get_pos()) & self.clicked_on,
+            pygame.MOUSEMOTION: lambda e: ele.rect.collidepoint(pygame.mouse.get_pos()) | self.clicked_on,
             pygame.MOUSEBUTTONDOWN: self.on_click,
             pygame.MOUSEBUTTONUP: self.on_up
         }, manager)

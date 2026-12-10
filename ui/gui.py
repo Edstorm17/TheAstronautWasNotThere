@@ -25,13 +25,16 @@ class GUIManager:
         else:
             self.registered_events[event_id].append(element)
 
+    def unregister_events(self, element: ElementWrapper):
+        for e in self.registered_events.values():
+            if element in e:
+                e.remove(element)
+
     def handle_event(self, event) -> bool:
         ret = False
         if event.type in self.registered_events:
             for ele in self.registered_events[event.type]:
                 if hasattr(event, 'ui_element'):
-                    if not event.ui_element.alive():
-                        continue
                     if event.ui_element == ele.element_internal:
                         if ele.event_funcs[event.type](event):
                             ret = True
@@ -39,18 +42,6 @@ class GUIManager:
                     if ele.event_funcs[event.type](event):
                         ret = True
         return ret
-
-    def killl(self):
-        self.killed = True
-        self.registered_events = {}
-        self.container.kill()
-        self.move.killl()
-        self.b1.killl()
-        self.b2.killl()
-        self.b3.killl()
-        self.text_box.kill()
-        self.text_box_2.kill()
-
 
 class GameGUIManager(GUIManager):
     def __init__(self, ui_manager):
