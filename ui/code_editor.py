@@ -117,6 +117,7 @@ class CodeWindow(ElementWrapper):
         return True
 
     def on_motion(self, event) -> bool:
+        """handler des mouvements de ui """
         if self.moving:
             entry = next(ele for ele in self.manager.moving_elements if ele[0] == self.element_internal)
             self.manager.moving_elements.remove(entry)
