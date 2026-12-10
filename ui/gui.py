@@ -16,6 +16,7 @@ class GUIManager:
         pass
 
     def register_events(self, element: ElementWrapper):
+        """aurait pu petre mis dans register_event mais c plus clean ainsi, sa fait juste loop dans les nouveaux events"""
         for k in {k: v for k, v in element.event_funcs.items() if v}.keys():
             self.register_event(k, element)
 
