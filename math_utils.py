@@ -4,6 +4,8 @@ from typing import Iterator
 
 
 class Vec2:
+    """le créateur de vecteurs pour notre map et nos entités
+    merci à Laurent :) """
     def __init__(self, x: float = 0, y: float = 0):
         if isinstance(x, tuple):
             self.x = x[0]

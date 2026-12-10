@@ -7,6 +7,7 @@ import utils
 from ui.simple_element import ElementWrapper
 
 class DocsWindow(ElementWrapper):
+    """ouvre la documentation"""
     def __init__(self, manager):
         doc_text = utils.read_file(Path("assets/ui_assets/docs.html"))
 

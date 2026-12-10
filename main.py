@@ -23,6 +23,7 @@ timer = 0
 running = True
 
 while running:
+    """la boucle baclava !"""
     time_delta = clock.tick(60)/1000
 
     game1.update_state(10, game1.map, game1.setlevel)

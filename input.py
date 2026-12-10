@@ -10,6 +10,7 @@ arrow_down_counter_x = 0
 # button : left click=1, middle click=2, right click=3, wheelup=4, wheeldown=5
 
 class Mouse:
+    """prend les inputs de la souris en temps réel tout le temps"""
     def __init__(self):
         self.buttons_down = [False]*3
         self.displacement = Vec2()
@@ -35,6 +36,7 @@ class Mouse:
             renderer.scroll(rel)
 
 class Keyboard:
+    """surveille le keyboard a tout moment pour tous les input et le redirige vers la chose qui est focalisé dessus"""
     def __init__(self):
         self.keys_down = {}
 

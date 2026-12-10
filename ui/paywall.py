@@ -10,6 +10,7 @@ from ui.simple_element import ElementWrapper, Button
 active_paywall = False
 
 class PayWallWindow(ElementWrapper):
+    """notre main systeme de rémunération qui va nous rapporter des milliards"""
     def __init__(self, manager):
         popup = pygame_gui.windows.UIMessageWindow(
             rect=pygame.Rect(0, 0, 1200, 800),
@@ -49,6 +50,7 @@ class PayWallWindow(ElementWrapper):
         active_paywall = True
 
     def pay_now(self, e):
+        """le meilleur"""
         popup = UIMessageWindow(
             rect=pygame.Rect((250, 200), (300, 200)),
             html_message="<b>Thanks!</b><br>For your contribution. 100$ has been charged to your account from saved cards on this computer.",
@@ -60,6 +62,7 @@ class PayWallWindow(ElementWrapper):
         return True
 
     def pay_later(self, e):
+        """si cette fonction s'éxécute tu es une pourriture humaine"""
         self.element_internal.kill()
         self.on_window_close(None)
         return True
