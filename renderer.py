@@ -15,6 +15,11 @@ scroll_factor = Vec2()
 zoom_factor = 1
 font = None
 
+status_text = ""
+game_won = False
+message = ""
+message_end = 0
+
 def init(screen):
     global SCREEN, scroll_factor, font
 
@@ -93,8 +98,32 @@ def draw_ui_layer(screen, items):
 
 def show(img, timeout):
     timeout_images.append((img, time.time() + timeout))
-def win(img):
-    SCREEN.blit(img)
+def show_message(text, duration=4):
+    global message, message_end
+    message = text
+    message_end = time.time() + duration
+
+def win():
+    global game_won, message_end
+    game_won = True
+    message_end = 0
+
+def draw_status(screen):
+    def draw_centered(text, y, color, scale=1.0):
+        surf = font.render(text, True, color)
+        surf = pygame.transform.smoothscale_by(surf, scale)
+        screen.blit(surf, surf.get_rect(center=(screen.get_width()//2, y)))
+
+    if status_text:
+        draw_centered(status_text, 25, (255, 255, 255), 0.7)
+    if time.time() < message_end:
+        draw_centered(message, 70, (255, 200, 0))
+    if game_won:
+        shade = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+        shade.fill((0, 0, 0, 180))
+        screen.blit(shade, (0, 0))
+        draw_centered("YOU WIN!", screen.get_height()//2 - 40, (255, 200, 0), 2.5)
+        draw_centered("You finished every level.", screen.get_height()//2 + 50, (255, 255, 255))
 
 def draw_all(items):
     draw_background(SCREEN)
@@ -106,5 +135,6 @@ def draw_all(items):
 
     SCREEN.blit(scaled_world_surface, tuple(scroll_factor))
     draw_ui_layer(SCREEN, items)
+    draw_status(SCREEN)
 
 

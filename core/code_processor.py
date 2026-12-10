@@ -5,7 +5,7 @@ from typing import Callable
 from config import map_size
 from core.entity import entities
 from core.games import game1
-
+import renderer
 
 global colors
 from ui.colors import Colors
@@ -168,18 +168,18 @@ def orr(ctx, value1: int, value2: int):
     return int(value1 or value2)
 
 def set_level(ctx, level: int):
-    generators = {1: game1.new_level, 2: game1.new_level2, 3: game1.new_level3}
-    if level not in generators:
-        raise CodeException(f"Unknown level {level}. Valid levels: {sorted(generators)}.")
+   #charge a level si le precedent est finis
+    if level not in game1.LEVELS:
+        error = f"Unknown level {level}. Valid levels: {sorted(game1.LEVELS)}."
+    elif not game1.is_unlocked(level):
+        error = f"Level {level} is locked. Finish level {game1.completed_level + 1} first."
+    else:
+        game1.load_level(level)
+        return
 
-    for row in game1.map.grid:
-        for i, cell in enumerate(row):
-            if cell is not None:
-                row[i] = None
-                cell.delete()
+    renderer.show_message(error)
+    raise CodeException(error)
 
-    generators[level](map_size, game1.map)
-    game1.setlevel = level
 
 Method("move", move_func, Argument("up", "right", "down", "left"), INT_VAR_ARG, delay=0.2)
 Method("harv", harv_func, delay=0.2)
